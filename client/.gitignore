@@ -1,0 +1,16 @@
+# Client logs
+*.log
+
+# Environment
+.env
+
+# Build outputs
+dist
+build
+
+# IDE
+.vscode
+.idea
+
+# Node
+node_modules/
