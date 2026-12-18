@@ -43,15 +43,41 @@ export async function createService(req, res, next) {
 
 export async function updateService(req, res, next) {
   try {
-    const service = await Service.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true, runValidators: true }
-    );
+    const service = await Service.findById(req.params.id);
 
     if (!service) {
-      return res.status(404).json({ success: false, message: 'Service not found' });
+      return res.status(404).json({
+        success: false,
+        message: 'Service not found'
+      });
     }
+
+    const isPrivileged = ['Reviewer', 'Admin'].includes(req.user.role);
+    const isOwner = service.owner === req.user.name;
+
+    if (!isPrivileged && !isOwner) {
+      return res.status(403).json({
+        success: false,
+        message: 'You cannot update this service'
+      });
+    }
+
+    const allowedFields = [
+      'name',
+      'description',
+      'repository',
+      'environment',
+      'criticality',
+      'status'
+    ];
+
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        service[field] = req.body[field];
+      }
+    }
+
+    await service.save();
 
     await recordAudit({
       actor: req.user._id,

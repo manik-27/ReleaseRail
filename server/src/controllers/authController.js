@@ -14,12 +14,35 @@ export async function register(req, res, next) {
   try {
     const { name, email, password } = req.body;
 
-    if (!name || !email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: 'Name, email and password are required'
-      });
-    }
+    if (
+  typeof name !== 'string' ||
+  typeof email !== 'string' ||
+  typeof password !== 'string' ||
+  !name.trim() ||
+  !email.trim() ||
+  !password
+) {
+  return res.status(400).json({
+    success: false,
+    message: 'Valid name, email and password are required'
+  });
+}
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+if (!emailPattern.test(email.trim())) {
+  return res.status(400).json({
+    success: false,
+    message: 'Please provide a valid email address'
+  });
+}
+
+if (name.trim().length > 80 || email.trim().length > 254) {
+  return res.status(400).json({
+    success: false,
+    message: 'Name or email exceeds the maximum allowed length'
+  });
+}
 
     if (password.length < 8) {
       return res.status(400).json({

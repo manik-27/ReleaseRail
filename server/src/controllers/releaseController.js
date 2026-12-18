@@ -77,6 +77,15 @@ export async function updateChecklist(req, res, next) {
       return res.status(404).json({ success: false, message: 'Release not found' });
     }
 
+    const isPrivileged = ['Reviewer', 'Admin'].includes(req.user.role);
+
+if (!isPrivileged && release.createdBy.toString() !== req.user._id.toString()) {
+  return res.status(403).json({
+    success: false,
+    message: 'You cannot modify this release'
+  });
+}
+
     if (release.status !== 'Draft') {
       return res.status(400).json({
         success: false,
@@ -130,6 +139,15 @@ export async function transitionRelease(req, res, next) {
     if (!release) {
       return res.status(404).json({ success: false, message: 'Release not found' });
     }
+    const isPrivileged = ['Reviewer', 'Admin'].includes(req.user.role);
+
+if (action === 'submit' &&
+    release.createdBy.toString() !== req.user._id.toString()) {
+  return res.status(403).json({
+    success: false,
+    message: 'Only the release creator can submit this release'
+  });
+}
 
     const reviewer = ['Reviewer', 'Admin'].includes(req.user.role);
 
