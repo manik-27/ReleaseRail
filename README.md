@@ -104,3 +104,14 @@ ReleaseRail/
 
 ## License
 MIT
+
+## Screenshots
+
+### Dashboard
+![ReleaseRail Dashboard](screenshots/dashboard.png)
+
+### Release Details and Risk Assessment
+![Release Details](screenshots/release-details.png)
+
+### Deployment Workflow
+![Deployment Flow](screenshots/deployment-flow.png)
